@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Splitwise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════ SCREEN: LOGIN ═══════════ -->
+  <div id="screen-login" class="screen active">
+    <div class="auth-bg">
+      <div class="auth-container">
+        <div class="logo-wrap">
+          <svg class="logo-icon" viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="24" fill="#1cc29f"/>
+            <text x="24" y="32" text-anchor="middle" fill="#fff" font-size="22" font-weight="800" font-family="Nunito,sans-serif">S</text>
+          </svg>
+          <span class="logo-text">splitwise</span>
+        </div>
+        <div class="auth-card">
+          <h1>Welcome!</h1>
+          <p class="auth-subtitle">Enter your name to start tracking expenses with friends.</p>
+          <div class="form-group">
+            <label for="user-name-input">Your name</label>
+            <input id="user-name-input" type="text" placeholder="e.g. Alex Johnson" maxlength="50" autocomplete="off" />
+          </div>
+          <button class="btn-primary full-width" id="btn-continue">Continue →</button>
+        </div>
+        <p class="auth-note">Your name is stored locally. No account needed.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SCREEN: GROUPS ═══════════ -->
+  <div id="screen-groups" class="screen">
+    <header class="app-header">
+      <div class="header-left">
+        <svg class="logo-icon sm" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="24" fill="#1cc29f"/>
+          <text x="24" y="32" text-anchor="middle" fill="#fff" font-size="22" font-weight="800" font-family="Nunito,sans-serif">S</text>
+        </svg>
+        <span class="logo-text">splitwise</span>
+      </div>
+      <div class="header-right">
+        <span class="header-username" id="header-user-name"></span>
+        <button class="btn-text" id="btn-change-name">Change name</button>
+      </div>
+    </header>
+
+    <main class="page-main">
+      <div class="page-hero">
+        <div>
+          <h2 id="groups-greeting">Your Groups</h2>
+          <p class="hero-sub">Track shared expenses with friends, roommates &amp; more.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn-primary" id="btn-create-group">+ New Group</button>
+          <button class="btn-secondary" id="btn-join-group">Join Group</button>
+        </div>
+      </div>
+      <div id="groups-list" class="groups-list">
+        <div class="empty-state" id="groups-empty">
+          <div class="empty-icon">💸</div>
+          <p>No groups yet.</p>
+          <span>Create one or join an existing group with a Group ID.</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ═══════════ SCREEN: GROUP DETAIL ═══════════ -->
+  <div id="screen-group" class="screen">
+    <header class="app-header">
+      <button class="btn-back" id="btn-back">← Back</button>
+      <div class="header-group-name" id="header-group-name"></div>
+      <button class="btn-print" id="btn-print">🖨 Print</button>
+    </header>
+
+    <div class="group-info-bar">
+      <div id="group-members-preview" class="members-preview"></div>
+      <div class="group-id-wrap">
+        <span>Group ID:</span>
+        <code id="group-id-display"></code>
+        <button class="btn-copy" id="btn-copy-id">Copy</button>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="expenses">Expenses</button>
+      <button class="tab" data-tab="balances">Balances</button>
+      <button class="tab" data-tab="settlements">Settlements</button>
+    </nav>
+
+    <main class="group-main">
+      <div id="tab-expenses" class="tab-content active">
+        <div class="tab-toolbar">
+          <button class="btn-primary" id="btn-add-expense">+ Add Expense</button>
+        </div>
+        <div id="expenses-list" class="card-list"></div>
+      </div>
+
+      <div id="tab-balances" class="tab-content">
+        <div id="balances-content" class="balances-content"></div>
+      </div>
+
+      <div id="tab-settlements" class="tab-content">
+        <div class="tab-toolbar">
+          <button class="btn-primary" id="btn-add-settlement">+ Record Payment</button>
+        </div>
+        <div id="settlements-list" class="card-list"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ═══════════ MODAL: CREATE GROUP ═══════════ -->
+  <div id="modal-create-group" class="modal-overlay" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Create a Group</h3>
+        <button class="modal-close" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="new-group-name">Group Name</label>
+          <input id="new-group-name" type="text" placeholder="e.g. Trip to Goa, Roommates" maxlength="100" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary modal-cancel">Cancel</button>
+        <button class="btn-primary" id="btn-create-group-confirm">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ MODAL: JOIN GROUP ═══════════ -->
+  <div id="modal-join-group" class="modal-overlay" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Join a Group</h3>
+        <button class="modal-close" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="join-group-id">Group ID</label>
+          <input id="join-group-id" type="text" placeholder="Paste the Group ID here" autocomplete="off" />
+          <p class="field-hint">Ask a group member to share their Group ID with you.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary modal-cancel">Cancel</button>
+        <button class="btn-primary" id="btn-join-group-confirm">Join</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ MODAL: ADD EXPENSE ═══════════ -->
+  <div id="modal-add-expense" class="modal-overlay" hidden>
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="expense-modal-title">Add an Expense</h3>
+        <button class="modal-close" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group f2">
+            <label for="expense-description">Description</label>
+            <input id="expense-description" type="text" placeholder="e.g. Dinner at restaurant" maxlength="200" />
+          </div>
+          <div class="form-group f1">
+            <label for="expense-amount">Amount (₹)</label>
+            <input id="expense-amount" type="number" placeholder="0.00" min="0" step="0.01" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group f1">
+            <label for="expense-date">Date</label>
+            <input id="expense-date" type="date" />
+          </div>
+          <div class="form-group f1">
+            <label for="expense-paid-by">Paid by</label>
+            <select id="expense-paid-by"></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Split between</label>
+          <div class="split-tabs">
+            <button class="split-tab active" data-split="equal">Equally</button>
+            <button class="split-tab" data-split="custom">Custom amounts</button>
+          </div>
+        </div>
+
+        <div id="split-equal-preview" class="split-preview"></div>
+        <div id="split-custom-inputs" class="split-custom-grid hidden"></div>
+
+        <div id="custom-split-error" class="split-error hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary modal-cancel">Cancel</button>
+        <button class="btn-primary" id="btn-save-expense">Save Expense</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ MODAL: EXPENSE DETAIL ═══════════ -->
+  <div id="modal-expense-detail" class="modal-overlay" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Expense Details</h3>
+        <button class="modal-close" aria-label="Close">×</button>
+      </div>
+      <div id="expense-detail-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn-danger" id="btn-delete-expense">Delete</button>
+        <button class="btn-secondary modal-cancel">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ MODAL: ADD SETTLEMENT ═══════════ -->
+  <div id="modal-add-settlement" class="modal-overlay" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Record a Payment</h3>
+        <button class="modal-close" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group f1">
+            <label for="settlement-from">Who paid?</label>
+            <select id="settlement-from"></select>
+          </div>
+          <div class="form-group f1">
+            <label for="settlement-to">Paid to</label>
+            <select id="settlement-to"></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group f1">
+            <label for="settlement-amount">Amount (₹)</label>
+            <input id="settlement-amount" type="number" placeholder="0.00" min="0" step="0.01" />
+          </div>
+          <div class="form-group f1">
+            <label for="settlement-method">Method</label>
+            <select id="settlement-method">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Card">Card</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="settlement-date">Date</label>
+          <input id="settlement-date" type="date" />
+        </div>
+        <div class="form-group">
+          <label for="settlement-notes">Notes <span class="optional">(optional)</span></label>
+          <input id="settlement-notes" type="text" placeholder="e.g. via PhonePe, reference #1234" maxlength="200" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary modal-cancel">Cancel</button>
+        <button class="btn-primary" id="btn-save-settlement">Record Payment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ TOAST ═══════════ -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ═══════════ PRINT SECTION (screen-reader / print only) ═══════════ -->
+  <div id="print-section" class="print-section">
+    <div class="print-logo-bar">
+      <span class="print-logo-text">splitwise</span>
+      <span id="print-generated">Printed on <span id="print-date"></span></span>
+    </div>
+    <h1 id="print-group-title"></h1>
+    <p id="print-members-line" class="print-members"></p>
+
+    <section class="print-block">
+      <h2>Balance Summary</h2>
+      <div id="print-balances"></div>
+    </section>
+
+    <section class="print-block">
+      <h2>All Expenses</h2>
+      <table class="print-table" id="print-expenses-table">
+        <thead>
+          <tr>
+            <th>Date</th><th>Description</th><th>Paid By</th><th>Amount</th><th>Split</th>
+          </tr>
+        </thead>
+        <tbody id="print-expenses-body"></tbody>
+        <tfoot id="print-expenses-foot"></tfoot>
+      </table>
+    </section>
+
+    <section class="print-block">
+      <h2>Settlement History</h2>
+      <table class="print-table" id="print-settlements-table">
+        <thead>
+          <tr>
+            <th>Date</th><th>From</th><th>To</th><th>Amount</th><th>Method</th><th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="print-settlements-body"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- Firebase & App -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
